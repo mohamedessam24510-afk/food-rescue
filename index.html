@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Food Rescue: Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:#E4EBE4;--frame:#1D2B21;--bg:#FBFAF6;--sf:#fff;--tx:#1B2A1F;--mu:#566759;--ln:#E1E6DD;--btn:#2E7D32;--onb:#fff;--gtx:#1B5E20;--gl:#E4F2E5;--am:#F9A825;--amb:#FFF1CC;--amt:#6D4600;--er:#C62828;--erb:#FDECEA;--focus:#1565C0;--map:#EAF2E6;--road:#fff;--park:#D3E8CF;--water:#CBE3F1;--bar:#A5D6A7;--h1:#2E7D32;--h2:#1B5E20;--tbg:#1B2A1F;--ttx:#fff;--shadow:0 1px 2px rgba(20,40,25,.08),0 4px 14px rgba(20,40,25,.07)}
+@media (prefers-color-scheme:dark){:root{--page:#0B100D;--frame:#2A3A2F;--bg:#101612;--sf:#18211B;--tx:#E8F0EA;--mu:#9DB0A2;--ln:#26332A;--btn:#81C784;--onb:#0B2410;--gtx:#A5D6A7;--gl:#1C3322;--amb:#3A2D0B;--amt:#FFD98A;--er:#EF9A9A;--erb:#3A1A1A;--focus:#90CAF9;--map:#18231B;--road:#26332A;--park:#1E3324;--water:#173041;--bar:#2F5A35;--h1:#1F4A24;--h2:#14301A;--tbg:#E8F0EA;--ttx:#0B2410;--shadow:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--tx);font-family:Cairo,"Segoe UI",Roboto,Tahoma,Arial,sans-serif}
+body{min-height:100dvh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.phone{position:relative;width:100%;max-width:390px;height:min(820px,calc(100dvh - 48px));background:var(--bg);border-radius:34px;box-shadow:0 24px 60px rgba(0,0,0,.2),0 0 0 9px var(--frame);display:flex;flex-direction:column;overflow:hidden;font-size:16px;line-height:1.45}
+.phone.big{font-size:19px}
+@media (max-width:480px){.stage{display:block;padding:0}.phone{max-width:none;height:100dvh;border-radius:0;box-shadow:none}}
+header{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;flex:none}
+header h1{margin:0;font-size:1.15em;text-align:center;font-weight:700}
+.hb{width:48px;height:48px;border:0;background:transparent;color:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.hb:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.hb:disabled{visibility:hidden}
+[dir=rtl] .flip{transform:scaleX(-1)}
+main{flex:1;overflow:auto;padding:16px 16px 24px}
+h2{font-size:1.5em;margin:.1em 0 .4em;line-height:1.25}
+.sub{color:var(--mu);font-size:.9em;margin:0 0 14px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+</style>
+<style>
+.btn{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;min-height:52px;padding:10px 16px;margin:10px 0;border-radius:14px;border:2px solid var(--btn);background:var(--btn);color:var(--onb);font-family:inherit;font-weight:700;font-size:1em;cursor:pointer;transition:transform .08s,filter .15s}
+.btn.sec{background:transparent;color:var(--gtx)}
+.btn:hover:not(:disabled){filter:brightness(1.07)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:3px 11px;font-size:.8em;font-weight:700;background:var(--gl);color:var(--gtx);border:1px solid var(--btn);white-space:nowrap}
+.chip.rs{background:var(--amb);color:var(--amt);border-color:var(--am)}
+.chip.dn{background:var(--btn);color:var(--onb)}
+.seg{display:flex;gap:4px;padding:4px;margin:6px 0 14px;background:var(--gl);border-radius:14px}
+.seg button{flex:1;min-height:48px;border:0;border-radius:11px;background:transparent;color:var(--gtx);font-family:inherit;font-weight:700;font-size:.9em;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--onb);box-shadow:var(--shadow)}
+.wins{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.win{flex:1 0 28%;min-height:52px;border:2px solid var(--btn);background:var(--sf);color:var(--gtx);border-radius:14px;font-family:inherit;font-weight:700;cursor:pointer}
+.win[aria-pressed=true]{background:var(--btn);color:var(--onb)}
+.prog{display:flex;gap:6px;margin:2px 0 6px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--ln)}.prog i.on{background:var(--btn)}
+.ph{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;height:160px;margin:8px 0 10px;border:2px dashed var(--btn);border-radius:16px;background:var(--gl);color:var(--gtx);font-weight:700;cursor:pointer;overflow:hidden;width:100%;font-family:inherit;font-size:1em;padding:0}
+.ph.has{border-style:solid;cursor:default}.ph img,.ph svg.sp{width:100%;height:100%;object-fit:cover;display:block}
+.stp{display:flex;align-items:center;direction:ltr;border:2px solid var(--ln);background:var(--sf);border-radius:14px;margin:6px 0 16px}
+.stp button{width:68px;min-height:52px;border:0;background:none;color:var(--gtx);font-size:1.7em;font-weight:700;cursor:pointer;font-family:inherit}
+.stp div{flex:1;text-align:center;font-size:1.4em;font-weight:700}
+.ck{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 14px;margin:8px 0;border:1px solid var(--ln);background:var(--sf);border-radius:14px;cursor:pointer}
+.ck input{width:24px;height:24px;accent-color:var(--btn);flex:none}
+.err{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--erb);color:var(--er);font-weight:700;font-size:.9em}
+.err svg{flex:none;margin-top:2px}
+.code{direction:ltr;text-align:center;font-size:2.4em;font-weight:700;letter-spacing:.35em;padding:14px 0 14px .35em;margin:14px 0;border:2px dashed var(--btn);border-radius:16px;background:var(--gl);color:var(--gtx)}
+.ok{display:grid;place-items:center;margin:8px 0;color:var(--btn)}
+.hero{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border-radius:20px;padding:20px;margin-bottom:12px}
+.hero b{display:block;font-size:2.4em;line-height:1.1}.hero span{opacity:.92}
+.stats{display:flex;gap:10px}.stats .card{flex:1;text-align:center;margin:0}.stats b{font-size:1.5em}
+.ava{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:1.15em;background:var(--gl);color:var(--gtx);flex:none}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85em;background:var(--btn);color:var(--onb);flex:none}
+svg.map{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--ln)}
+.bars{display:flex;gap:10px;align-items:flex-end;height:150px;direction:ltr;margin-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:.75em;font-weight:700}
+.bars i{width:100%;border-radius:8px 8px 0 0;background:var(--bar)}.bars .cur i{background:var(--btn)}
+.lab{display:flex;gap:10px;direction:ltr;font-size:.75em;color:var(--mu)}.lab span{flex:1;text-align:center}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+nav{display:flex;flex:none;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{position:relative;flex:1;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--mu);font-family:inherit;font-size:.72em;font-weight:600;cursor:pointer}
+nav button.on{color:var(--gtx);font-weight:700}
+nav button.on::before{content:"";position:absolute;top:0;inset-inline:26%;height:3px;border-radius:0 0 3px 3px;background:var(--btn)}
+.ov{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(10,20,12,.55)}
+.ov .card{width:100%;margin:0;box-shadow:none}.ov p{margin:.5em 0}
+.toast{position:absolute;inset-inline:16px;bottom:82px;z-index:11;padding:12px 14px;border-radius:12px;background:var(--tbg);color:var(--ttx);font-weight:600;font-size:.9em;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.ibox{padding:10px 12px;border-radius:12px;background:var(--gl);color:var(--gtx);font-size:.85em;margin:10px 0}
+</style>
+<div class="stage"><div class="phone" id="phone">
+<header id="hd"></header><main id="mn"></main><nav id="nv" aria-label="Main"></nav><div id="ov"></div><div class="toast" id="ts" role="status" aria-live="polite"></div>
+</div></div>
+<script>
+var TX={en:{
+back:"Back",helpL:"Help",app:"Food Rescue",tHome:"Home",tMap:"Map",tPick:"Pickups",tImp:"Impact",tProf:"Profile",
+welcome:"Welcome",homeSub:"Share surplus food, or find food for your charity.",share:"Share Food",find:"Find Food",yourImp:"Your impact",kgMonth:"kg of food saved this month",viewImp:"View impact",
+stepN:"Step {n} of 3",addPhoto:"Add a photo",tapPhoto:"Tap to choose a photo of the food",sample:"Use a sample photo",rmPhoto:"Remove photo",photoErr:"Please add a photo to continue.",cont:"Continue",
+qty:"Quantity (loaves)",win:"Pickup window",winErr:"Please choose a pickup window.",less:"Fewer",more:"More",
+safety:"Safety checklist",ck1:"Food is fresh and covered",ck2:"Allergens are listed",summary:"Summary",pickup:"Pickup",publish:"Publish",tickBoth:"Tick both boxes to publish.",
+live:"Your food is live",published:"Published",avail:"Available",showCode:"Give this code to the volunteer who collects:",done:"Done",
+availFood:"Available Food",d3:"Within 3 km",d1:"Within 1 km",dAll:"All",details:"Details",noList:"No listings in this range.",km:"km",mapL:"Map of nearby listings",
+listing:"Listing",away:"away",chooseWin:"Choose a pickup window",reserve:"Reserve",cancel:"Cancel",
+rsv:"Reserved",rsvOk:"Reservation confirmed",askCode:"Ask the donor for the 4-digit code when you collect.",viewPick:"View my pickups",
+myPick:"My Pickups",noPick:"No pickups yet. Reserve food from the Map tab.",collect:"Collect",collected:"Collected",
+enterCode:"Enter the 4-digit code from the donor.",confirm:"Confirm pickup",badCode:"That code does not match. Check the 4 digits and try again.",demo:"Demo code for this pickup: {c}",codeL:"Pickup code",pickedUp:"Pickup confirmed. Your totals are updated.",
+impTitle:"Our Impact",ofFood:"of food saved this month",meals:"Meals shared",picks:"Pickups done",perWeek:"Kilograms saved per week",shareRep:"Share Impact Report",shared:"Impact report ready to share.",wk:"W",
+prof:"Profile",lang:"Language",size:"Text size",normal:"Normal",large:"Large",demoNote:"Demo prototype. Full account settings would appear here.",
+helpT:"Quick help",h1:"1. Donors: tap Share Food, add a photo, then choose the quantity and pickup window.",h2:"2. Charities: open Map, choose a listing and tap Reserve.",h3:"3. Give the pickup code when food is collected. Your totals appear in Impact.",got:"Got it",
+loaf:"loaves",meal:"meals",item:"items",pm:" pm"},
+ar:{
+back:"رجوع",helpL:"مساعدة",app:"إنقاذ الطعام",tHome:"الرئيسية",tMap:"الخريطة",tPick:"الاستلام",tImp:"الأثر",tProf:"حسابي",
+welcome:"أهلاً بك",homeSub:"شارك فائض الطعام، أو ابحث عن طعام لجمعيتك.",share:"شارك طعاماً",find:"ابحث عن طعام",yourImp:"أثرك",kgMonth:"كجم من الطعام تم إنقاذها هذا الشهر",viewImp:"عرض الأثر",
+stepN:"الخطوة {n} من 3",addPhoto:"أضف صورة",tapPhoto:"اضغط لاختيار صورة للطعام",sample:"استخدم صورة تجريبية",rmPhoto:"إزالة الصورة",photoErr:"من فضلك أضف صورة للمتابعة.",cont:"متابعة",
+qty:"الكمية (عدد الأرغفة)",win:"موعد الاستلام",winErr:"من فضلك اختر موعد الاستلام.",less:"أقل",more:"أكثر",
+safety:"قائمة السلامة",ck1:"الطعام طازج ومغطى",ck2:"المسببات للحساسية مدوّنة",summary:"الملخص",pickup:"الاستلام",publish:"انشر",tickBoth:"علّم المربعين لتتمكن من النشر.",
+live:"تم نشر طعامك",published:"تم النشر",avail:"متاح",showCode:"أعطِ هذا الرمز للمتطوع الذي سيستلم الطعام:",done:"تم",
+availFood:"الطعام المتاح",d3:"خلال 3 كم",d1:"خلال 1 كم",dAll:"الكل",details:"التفاصيل",noList:"لا توجد عروض في هذا النطاق.",km:"كم",mapL:"خريطة العروض القريبة",
+listing:"العرض",away:"بعيداً",chooseWin:"اختر موعد الاستلام",reserve:"احجز",cancel:"إلغاء",
+rsv:"محجوز",rsvOk:"تم تأكيد الحجز",askCode:"اطلب من المتبرع الرمز المكوّن من 4 أرقام عند الاستلام.",viewPick:"عرض عمليات الاستلام",
+myPick:"عمليات الاستلام",noPick:"لا توجد عمليات استلام بعد. احجز طعاماً من تبويب الخريطة.",collect:"استلام",collected:"تم الاستلام",
+enterCode:"أدخل الرمز المكوّن من 4 أرقام من المتبرع.",confirm:"تأكيد الاستلام",badCode:"الرمز غير مطابق. تحقق من الأرقام الأربعة وحاول مرة أخرى.",demo:"الرمز التجريبي لهذا الاستلام: {c}",codeL:"رمز الاستلام",pickedUp:"تم تأكيد الاستلام وتحديث إجمالياتك.",
+impTitle:"أثرنا",ofFood:"من الطعام تم إنقاذها هذا الشهر",meals:"وجبات تمت مشاركتها",picks:"عمليات استلام تمت",perWeek:"الكيلوجرامات المنقذة أسبوعياً",shareRep:"شارك تقرير الأثر",shared:"تقرير الأثر جاهز للمشاركة.",wk:"أ",
+prof:"حسابي",lang:"اللغة",size:"حجم الخط",normal:"عادي",large:"كبير",demoNote:"نموذج تجريبي. إعدادات الحساب الكاملة ستظهر هنا.",
+helpT:"مساعدة سريعة",h1:"1. المتبرعون: اضغط «شارك طعاماً»، أضف صورة ثم اختر الكمية وموعد الاستلام.",h2:"2. الجمعيات: افتح «الخريطة»، اختر عرضاً ثم اضغط «احجز».",h3:"3. أعطِ رمز الاستلام عند استلام الطعام. تظهر إجمالياتك في «الأثر».",got:"فهمت",
+loaf:"رغيف",meal:"وجبة",item:"صنف",pm:" م"}};
+var S={lang:"en",big:false,scr:"home",photo:null,qty:40,win:null,ck:[0,0],sel:null,rwin:null,cur:null,err:"",help:false,dist:3,kg:1240,meals:3100,picks:48,pub:null,
+L:[{id:1,n:{en:"Mona’s Bakery",ar:"مخبز منى"},q:{n:40,u:"loaf"},d:0.8,kg:18,w:["8-9","9-10","10-11"],code:"4821"},
+{id:2,n:{en:"Green Café",ar:"جرين كافيه"},q:{n:25,u:"meal"},d:1.5,kg:12,w:["8-9","9-10"],code:"3057"},
+{id:3,n:{en:"Al-Noor Supermarket",ar:"سوبر ماركت النور"},q:{n:60,u:"item"},d:2.9,kg:30,w:["9-10","10-11"],code:"7740"},
+{id:4,n:{en:"Sunrise Hotel Kitchen",ar:"مطبخ فندق صن رايز"},q:{n:30,u:"meal"},d:4.6,kg:15,w:["10-11"],code:"1296"}],R:[]};
+var TAB={home:"home",s1:"home",s2:"home",s3:"home",done:"home",map:"map",det:"map",rdone:"pick",pick:"pick",col:"pick",imp:"imp",prof:"prof"};
+var PIN={1:[110,72],2:[225,52],3:[175,112],4:[290,98],9:[150,38]};
+var $=function(i){return document.getElementById(i)},mn=$("mn");
+function t(k,v){var s=TX[S.lang][k];if(s===undefined)s=TX.en[k];if(v)for(var x in v)s=s.replace("{"+x+"}",v[x]);return s}
+function nm(o){return o.n[S.lang]}function nf(n){return n.toLocaleString(S.lang==="ar"?"ar-EG":"en-US")}
+function qt(q){return q.n+" "+t(q.u)}function wl(w){return"<bdi>"+w+t("pm")+"</bdi>"}
+function ic(p,s,c){return'<svg class="'+(c||"")+'" width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[p]+"</svg>"}
+var IC={home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/>',map:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',pick:'<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/>',imp:'<path d="M5 20v-9"/><path d="M12 20V4"/><path d="M19 20v-6"/>',prof:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',back:'<path d="M15 5l-7 7 7 7"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/>',ok:'<circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-7"/>',alert:'<circle cx="12" cy="12" r="10"/><path d="M12 7v6"/><path d="M12 16.5h.01"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',cam:'<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+var SAMPLE='<svg class="sp" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sample photo of bread loaves"><rect width="320" height="160" fill="#F3E3C3"/><rect y="106" width="320" height="54" fill="#B9793F"/><g fill="#D79A4B" stroke="#A8692B" stroke-width="3"><ellipse cx="90" cy="98" rx="54" ry="25"/><ellipse cx="172" cy="86" rx="54" ry="25"/><ellipse cx="244" cy="104" rx="48" ry="23"/></g><g stroke="#A8692B" stroke-width="3" stroke-linecap="round" fill="none"><path d="M70 90l8 14M90 86l8 14M110 90l8 14"/><path d="M152 78l8 14M172 74l8 14M192 78l8 14"/><path d="M224 97l8 12M244 94l8 12"/></g></svg>';
+function toast(m){var e=$("ts");e.textContent=m;e.classList.add("show");clearTimeout(window._tt);window._tt=setTimeout(function(){e.classList.remove("show")},2600)}
+function errBox(){return S.err?'<div class="err" role="alert">'+ic("alert",20)+"<span>"+S.err+"</span></div>":""}
+function prog(n){return'<div class="prog" role="img" aria-label="'+t("stepN",{n:n})+'">'+[1,2,3].map(function(i){return'<i class="'+(i<=n?"on":"")+'"></i>'}).join("")+'</div><p class="sub">'+t("stepN",{n:n})+"</p>"}
+function wins(list,cur,fn){return'<div class="wins" role="group" aria-label="'+t("win")+'">'+list.map(function(w){return'<button class="win" aria-pressed="'+(cur===w)+'" onclick="A.'+fn+"('"+w+"')\">"+wl(w)+"</button>"}).join("")+"</div>"}
+function seg(opts,cur,fn,label){return'<div class="seg" role="group" aria-label="'+label+'">'+opts.map(function(o){return'<button aria-pressed="'+(String(cur)===String(o[0]))+'" onclick="A.'+fn+"('"+o[0]+"')\">"+o[1]+"</button>"}).join("")+"</div>"}
+function mapSvg(ls){var p=ls.map(function(x,i){var c=PIN[x.id]||[150,60];return'<g><circle cx="'+c[0]+'" cy="'+c[1]+'" r="13" stroke="#fff" stroke-width="3" style="fill:var(--btn)"/><text x="'+c[0]+'" y="'+(c[1]+5)+'" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--onb)">'+(i+1)+"</text></g>"}).join("");
+return'<svg class="map" viewBox="0 0 340 150" role="img" aria-label="'+t("mapL")+'"><rect width="340" height="150" style="fill:var(--map)"/><path d="M0 122Q80 100 140 128T340 112V150H0z" style="fill:var(--water)"/><rect x="232" y="12" width="72" height="40" rx="10" style="fill:var(--park)"/><g fill="none" stroke-width="9" stroke-linecap="round" style="stroke:var(--road)"><path d="M0 62H340"/><path d="M95 0V150"/><path d="M200 0V150"/><path d="M0 100L340 36"/></g><circle cx="60" cy="90" r="7" fill="#1565C0" stroke="#fff" stroke-width="3"/>'+p+"</svg>"}
+function nav(){var T=[["home","tHome"],["map","tMap"],["pick","tPick"],["imp","tImp"],["prof","tProf"]],cur=TAB[S.scr];return T.map(function(x){return'<button class="'+(cur===x[0]?"on":"")+'"'+(cur===x[0]?' aria-current="page"':"")+" onclick=\"A.go('"+(x[0]==="home"?"home":x[0])+"')\">"+ic(x[0])+t(x[1])+"</button>"}).join("")}
+function hdr(title,back){return'<button class="hb"'+(back?" onclick=\"A.go('"+back+"')\" aria-label=\""+t("back")+'"':" disabled tabindex=\"-1\"")+">"+ic("back",24,"flip")+"</button><h1>"+title+'</h1><button class="hb" onclick="A.help(1)" aria-label="'+t("helpL")+'">'+ic("help",24)+"</button>"}
+function view(){var m=S.scr,h="",title=t("app"),back=null,x;
+if(m==="home"){h="<h2>"+t("welcome")+'</h2><p class="sub">'+t("homeSub")+'</p><button class="btn" onclick="A.newShare()">'+ic("plus")+t("share")+'</button><button class="btn sec" onclick="A.go(\'map\')">'+ic("map")+t("find")+'</button><div class="card"><b>'+t("yourImp")+'</b><div class="row" style="margin-top:6px"><span class="grow" style="font-size:1.6em;font-weight:700;color:var(--gtx)">'+nf(S.kg)+" kg</span></div><div class=\"sub\" style=\"margin:0 0 6px\">"+t("kgMonth")+'</div><button class="btn sec" style="margin:6px 0 0;min-height:48px" onclick="A.go(\'imp\')">'+t("viewImp")+"</button></div>"}
+if(m==="s1"){title=t("share");back="home";h=prog(1)+"<h2>"+t("addPhoto")+"</h2>"+(S.photo?'<div class="ph has">'+(S.photo==="sample"?SAMPLE:'<img src="'+S.photo+'" alt="">')+'</div><button class="btn sec" style="min-height:48px" onclick="A.rmPhoto()">'+t("rmPhoto")+"</button>":'<button class="ph" onclick="document.getElementById(\'pf\').click()">'+ic("cam",30)+"<span>"+t("tapPhoto")+'</span></button><input id="pf" type="file" accept="image/*" hidden onchange="A.pf(this)"><button class="btn sec" style="min-height:48px" onclick="A.sample()">'+t("sample")+"</button>")+errBox()+'<button class="btn" onclick="A.next1()">'+t("cont")+"</button>"}
+if(m==="s2"){title=t("share");back="s1";h=prog(2)+'<h2>'+t("qty")+'</h2><div class="stp"><button aria-label="'+t("less")+'" onclick="A.q(-1)">−</button><div aria-live="polite">'+S.qty+'</div><button aria-label="'+t("more")+'" onclick="A.q(1)">+</button></div><h2 style="font-size:1.15em">'+t("win")+"</h2>"+wins(["8-9","9-10","10-11"],S.win,"setW")+errBox()+'<button class="btn" onclick="A.next2()">'+t("cont")+"</button>"}
+if(m==="s3"){title=t("share");back="s2";var ok=S.ck[0]&&S.ck[1];h=prog(3)+"<h2>"+t("safety")+'</h2><label class="ck"><input type="checkbox" '+(S.ck[0]?"checked":"")+' onchange="A.ck(0,this.checked)">'+t("ck1")+'</label><label class="ck"><input type="checkbox" '+(S.ck[1]?"checked":"")+' onchange="A.ck(1,this.checked)">'+t("ck2")+'</label><div class="card"><b>'+t("summary")+"</b><br>"+S.qty+" "+t("loaf")+" · "+t("pickup")+" "+wl(S.win)+'</div><button class="btn" '+(ok?"":"disabled")+' onclick="A.publish()">'+t("publish")+"</button>"+(ok?"":'<p class="sub">'+t("tickBoth")+"</p>")}
+if(m==="done"){title=t("published");h='<div class="ok">'+ic("ok",56)+"</div><h2 style=\"text-align:center\">"+t("live")+'</h2><div style="text-align:center"><span class="chip">'+t("avail")+'</span></div><p style="text-align:center">'+S.pub.q+" "+t("loaf")+" · "+t("pickup")+" "+wl(S.pub.w)+"</p><p class=\"sub\" style=\"text-align:center;margin:0\">"+t("showCode")+'</p><div class="code" aria-label="'+t("codeL")+'">'+S.pub.code+'</div><button class="btn" onclick="A.go(\'home\')">'+t("done")+"</button>"}
+if(m==="map"){title=t("availFood");var ls=S.L.filter(function(z){return z.d<=S.dist});h=seg([[3,t("d3")],[1,t("d1")],[10,t("dAll")]],S.dist,"dist",t("availFood"))+mapSvg(ls)+ls.map(function(z,i){return'<div class="card"><div class="row"><span class="num">'+(i+1)+'</span><div class="grow"><b>'+nm(z)+'</b><div class="sub" style="margin:0">'+qt(z.q)+" · "+z.d+" "+t("km")+'</div></div><span class="chip">'+t("avail")+'</span></div><button class="btn sec" style="margin:10px 0 0;min-height:48px" onclick="A.pick('+z.id+')">'+t("details")+"</button></div>"}).join("")+(ls.length?"":'<p class="empty">'+t("noList")+"</p>")}
+if(m==="det"){title=t("listing");back="map";x=S.sel;h='<div class="card"><div class="row"><span class="ava">'+nm(x).charAt(0)+'</span><div class="grow"><b style="font-size:1.1em">'+nm(x)+'</b><div class="sub" style="margin:0">'+qt(x.q)+" · "+x.d+" "+t("km")+" "+t("away")+'</div></div></div><div style="margin-top:8px"><span class="chip">'+t("avail")+"</span></div></div><h2 style=\"font-size:1.15em\">"+t("chooseWin")+"</h2>"+wins(x.w,S.rwin,"setRW")+errBox()+'<button class="btn" onclick="A.reserve()">'+t("reserve")+'</button><button class="btn sec" onclick="A.go(\'map\')">'+t("cancel")+"</button>"}
+if(m==="rdone"){title=t("rsv");x=S.cur;h='<div class="ok">'+ic("ok",56)+"</div><h2 style=\"text-align:center\">"+t("rsvOk")+'</h2><div style="text-align:center"><span class="chip rs">'+t("rsv")+'</span></div><div class="card"><b>'+nm(x)+"</b><br>"+qt(x.q)+" · "+t("pickup")+" "+wl(x.rw)+'</div><div class="ibox">'+t("askCode")+'</div><button class="btn" onclick="A.go(\'pick\')">'+t("viewPick")+"</button>"}
+if(m==="pick"){title=t("myPick");h=S.R.length?S.R.map(function(r,i){return'<div class="card"><div class="row"><span class="ava">'+nm(r).charAt(0)+'</span><div class="grow"><b>'+nm(r)+'</b><div class="sub" style="margin:0">'+qt(r.q)+" · "+wl(r.rw)+'</div></div><span class="chip '+(r.st==="dn"?"dn":"rs")+'">'+(r.st==="dn"?t("collected"):t("rsv"))+"</span></div>"+(r.st==="rs"?'<button class="btn" style="margin:10px 0 0" onclick="A.open('+i+')">'+t("collect")+"</button>":"")+"</div>"}).join(""):'<div class="empty">'+ic("pick",40)+"<p>"+t("noPick")+'</p><button class="btn sec" onclick="A.go(\'map\')">'+t("find")+"</button></div>"}
+if(m==="col"){title=t("collect");back="pick";h="<h2>"+nm(S.cur)+'</h2><p class="sub">'+t("enterCode")+'</p><input id="ci" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="'+t("codeL")+'" style="width:100%;min-height:60px;font-family:inherit;font-size:1.8em;font-weight:700;letter-spacing:.35em;text-align:center;direction:ltr;border:2px solid var(--btn);border-radius:14px;background:var(--sf);color:var(--tx)">'+errBox()+'<button class="btn" onclick="A.confirm()">'+t("confirm")+'</button><div class="ibox">'+t("demo",{c:S.cur.code})+"</div>"}
+if(m==="imp"){title=t("impTitle");var b=[210,265,240,325,S.kg-1040],mx=Math.max.apply(null,b);h='<div class="hero"><b>'+nf(S.kg)+" kg</b><span>"+t("ofFood")+'</span></div><div class="stats"><div class="card"><b>'+nf(S.meals)+'</b><div class="sub" style="margin:0">'+t("meals")+'</div></div><div class="card"><b>'+nf(S.picks)+'</b><div class="sub" style="margin:0">'+t("picks")+"</div></div></div><h2 style=\"font-size:1.1em;margin-top:18px\">"+t("perWeek")+'</h2><div class="bars">'+b.map(function(v,i){return'<div class="'+(i===4?"cur":"")+'"><span>'+v+'</span><i style="height:'+Math.round(v/mx*110)+'px"></i></div>'}).join("")+'</div><div class="lab">'+b.map(function(v,i){return"<span>"+(S.lang==="ar"?"":"")+t("wk")+(i+1)+"</span>"}).join("")+'</div><button class="btn sec" style="margin-top:18px" onclick="A.shareRep()">'+ic("share",20)+t("shareRep")+"</button>"}
+if(m==="prof"){title=t("prof");h="<h2>"+t("prof")+"</h2><b>"+t("lang")+"</b>"+seg([["en","English"],["ar","العربية"]],S.lang,"lang",t("lang"))+"<b>"+t("size")+"</b>"+seg([[0,t("normal")],[1,t("large")]],S.big?1:0,"size",t("size"))+'<div class="ibox">'+t("demoNote")+"</div>"}
+return{h:h,title:title,back:back}}
+function R(chg){var ae=document.activeElement,idx=-1,st=mn.scrollTop;if(!chg&&ae&&mn.contains(ae))idx=[].indexOf.call(mn.querySelectorAll("button,input"),ae);
+var v=view();$("hd").innerHTML=hdr(v.title,v.back);mn.innerHTML=v.h;$("nv").innerHTML=nav();
+$("ov").innerHTML=S.help?'<div class="ov" role="dialog" aria-modal="true" aria-label="'+t("helpT")+'"><div class="card"><h2>'+t("helpT")+"</h2><p>"+t("h1")+"</p><p>"+t("h2")+"</p><p>"+t("h3")+'</p><button class="btn" id="gotit" onclick="A.help(0)">'+t("got")+"</button></div></div>":"";
+if(chg)mn.scrollTop=0;else{mn.scrollTop=st;if(idx>=0){var el=mn.querySelectorAll("button,input")[idx];if(el)el.focus()}}
+if(S.help){var g=$("gotit");if(g)g.focus()}}
+function rnd(){return String(Math.floor(1000+Math.random()*9000))}
+var A={go:function(s){S.scr=s;S.err="";R(1)},
+newShare:function(){S.photo=null;S.win=null;S.ck=[0,0];S.qty=40;A.go("s1")},
+pf:function(el){var f=el.files&&el.files[0];if(f){S.photo=URL.createObjectURL(f);S.err="";R()}},
+sample:function(){S.photo="sample";S.err="";R()},rmPhoto:function(){S.photo=null;R()},
+next1:function(){if(S.photo)A.go("s2");else{S.err=t("photoErr");R()}},
+q:function(d){S.qty=Math.max(1,S.qty+d);R()},setW:function(w){S.win=w;S.err="";R()},
+next2:function(){if(S.win)A.go("s3");else{S.err=t("winErr");R()}},
+ck:function(i,v){S.ck[i]=v?1:0;R()},
+publish:function(){if(!(S.ck[0]&&S.ck[1]))return;var c=rnd();S.L=S.L.filter(function(z){return z.id!==9});S.L.unshift({id:9,n:{en:"Your Bakery",ar:"مخبزك"},q:{n:S.qty,u:"loaf"},d:0.1,kg:Math.round(S.qty*.45),w:[S.win],code:c});S.pub={q:S.qty,w:S.win,code:c};A.go("done")},
+dist:function(d){S.dist=+d;R()},pick:function(id){S.sel=S.L.filter(function(z){return z.id===id})[0];S.rwin=null;A.go("det")},
+setRW:function(w){S.rwin=w;S.err="";R()},
+reserve:function(){if(!S.rwin){S.err=t("winErr");R();return}var x=S.sel;S.cur={id:x.id,n:x.n,q:x.q,rw:S.rwin,kg:x.kg,code:x.code,st:"rs"};S.R.push(S.cur);S.L=S.L.filter(function(z){return z.id!==x.id});A.go("rdone")},
+open:function(i){S.cur=S.R[i];A.go("col")},
+confirm:function(){var v=($("ci").value||"").trim();if(v===S.cur.code){S.cur.st="dn";S.kg+=S.cur.kg;S.meals+=Math.round(S.cur.kg*2.5);S.picks++;toast(t("pickedUp"));A.go("imp")}else{S.err=t("badCode");R()}},
+shareRep:function(){toast(t("shared"))},
+lang:function(l){S.lang=l;var d=document.documentElement;d.lang=l;d.dir=l==="ar"?"rtl":"ltr";R()},
+size:function(b){S.big=+b===1;$("phone").classList.toggle("big",S.big);R()},
+help:function(on){S.help=!!on;R()}};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.help)A.help(0)});
+R(1);
+</script>
+</body>
+</html>
